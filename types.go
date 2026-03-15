@@ -2,12 +2,15 @@ package main
 
 import "net/http"
 
+
+// WaafiClient is a client for interacting with the Waafipay API.
 type WaafiClient struct {
 	cfg        WaafipayMerchantConfig
 	baseURL    string
 	httpClient *http.Client
 }
 
+// WaafipayMerchantConfig holds the configuration for a Waafipay merchant.
 type WaafipayMerchantConfig struct {
 	APIURL      string `json:"api_url"`
 	MerchantUID string `json:"merchant_uid"`
@@ -15,7 +18,7 @@ type WaafipayMerchantConfig struct {
 	APIKey      string `json:"api_key"`
 }
 
-
+// WaafiPreauthRequest represents the request payload for a preauthorization transaction.
 type WaafiPreauthRequest struct {
 	SchemaVersion string `json:"schemaVersion"`
 	RequestID     string `json:"requestId"`
@@ -41,6 +44,7 @@ type WaafiPreauthRequest struct {
 	} `json:"serviceParams"`
 }
 
+// WaafiPreauthResponse represents the response payload for a preauthorization transaction.
 type WaafiPreauthResponse struct {
 	SchemaVersion string `json:"schemaVersion"`
 	Timestamp     string `json:"timestamp"`
@@ -57,7 +61,7 @@ type WaafiPreauthResponse struct {
 	} `json:"params"`
 }
 
-
+// WaafiCommitRequest represents the request payload for a commit transaction.
 type WaafiCommitRequest struct {
 	SchemaVersion string `json:"schemaVersion"`
 	RequestID     string `json:"requestId"`
@@ -74,6 +78,7 @@ type WaafiCommitRequest struct {
 	} `json:"serviceParams"`
 }
 
+// WaafiCommitResponse represents the response payload for a commit transaction.
 type WaafiCommitResponse struct {
 	SchemaVersion string `json:"schemaVersion"`
 	Timestamp     string `json:"timestamp"`
@@ -89,7 +94,7 @@ type WaafiCommitResponse struct {
 		ReferenceID   string `json:"referenceId"`
 	} `json:"params"`
 }
-
+// WaafiCancelRequest represents the request payload for a cancel transaction.
 type WaafiCancelRequest struct {
 	SchemaVersion string `json:"schemaVersion"`
 	RequestID     string `json:"requestId"`
@@ -106,6 +111,8 @@ type WaafiCancelRequest struct {
 	} `json:"serviceParams"`
 }
 
+
+// WaafiCancelResponse represents the response payload for a cancel transaction.
 type WaafiCancelResponse struct {
 	SchemaVersion string `json:"schemaVersion"`
 	Timestamp     string `json:"timestamp"`
@@ -122,6 +129,7 @@ type WaafiCancelResponse struct {
 	} `json:"params"`
 }
 
+// WaafiRefundRequest represents the request payload for a refund transaction.
 type WaafiRefundRequest struct {
 	SchemaVersion string `json:"schemaVersion"`
 	RequestID     string `json:"requestId"`
@@ -139,6 +147,7 @@ type WaafiRefundRequest struct {
 	} `json:"serviceParams"`
 }
 
+// WaafiRefundResponse represents the response payload for a refund transaction.
 type WaafiRefundResponse struct {
 	SchemaVersion string `json:"schemaVersion"`
 	Timestamp     string `json:"timestamp"`
