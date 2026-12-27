@@ -152,6 +152,9 @@ the funds, or cancel it to release them.
 > **Note:** commit and cancel only work at the preauthorization stage, while the
 > funds are still held. Once a preauthorization is committed or cancelled,
 > neither can be used on it again. They do not apply to HPP purchases.
+>
+> Refund only works **after** a commit. To release funds that have not been
+> committed, use cancel instead.
 
 ### Hold funds
 
@@ -204,6 +207,8 @@ fmt.Println(cancel.Params.State)
 ```
 
 ### Refund a committed preauthorization
+
+A refund is only possible after `CommitPreauthorization` has succeeded.
 
 > **Unconfirmed:** this uses the `API_REFUND` service, which WaafiPay's public
 > documentation does not describe. Confirm it with WaafiPay or in their sandbox

@@ -74,8 +74,10 @@ func (c *WaafiClient) CancelPreauthorization(ctx context.Context, req Preauthori
 	return &resp, nil
 }
 
-// RefundPreauthorization refunds a committed preauthorization. A refund that
-// WaafiPay does not approve is returned as an *APIError.
+// RefundPreauthorization refunds a committed preauthorization. It only works
+// after CommitPreauthorization has succeeded; before that, use
+// CancelPreauthorization to release the funds. A refund that WaafiPay does not
+// approve is returned as an *APIError.
 //
 // It uses the API_REFUND service, which WaafiPay's public documentation does
 // not describe. Confirm it with WaafiPay or in their sandbox before relying on it.
