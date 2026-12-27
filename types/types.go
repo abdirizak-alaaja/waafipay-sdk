@@ -82,12 +82,7 @@ type WaafiCommitRequest struct {
 
 // WaafiCommitResponse represents the response payload for a commit transaction.
 type WaafiCommitResponse struct {
-	SchemaVersion string `json:"schemaVersion"`
-	Timestamp     string `json:"timestamp"`
-	ResponseID    string `json:"responseId"`
-	ResponseCode  string `json:"responseCode"`
-	ErrorCode     string `json:"errorCode"`
-	ResponseMsg   string `json:"responseMsg"`
+	WaafiResponseHeader
 
 	Params struct {
 		Description   string `json:"description"`
@@ -116,12 +111,7 @@ type WaafiCancelRequest struct {
 
 // WaafiCancelResponse represents the response payload for a cancel transaction.
 type WaafiCancelResponse struct {
-	SchemaVersion string `json:"schemaVersion"`
-	Timestamp     string `json:"timestamp"`
-	ResponseID    string `json:"responseId"`
-	ResponseCode  string `json:"responseCode"`
-	ErrorCode     string `json:"errorCode"`
-	ResponseMsg   string `json:"responseMsg"`
+	WaafiResponseHeader
 
 	Params struct {
 		Description   string `json:"description"`
@@ -151,12 +141,7 @@ type WaafiRefundRequest struct {
 
 // WaafiRefundResponse represents the response payload for a refund transaction.
 type WaafiRefundResponse struct {
-	SchemaVersion string `json:"schemaVersion"`
-	Timestamp     string `json:"timestamp"`
-	ResponseID    string `json:"responseId"`
-	ResponseCode  string `json:"responseCode"`
-	ErrorCode     string `json:"errorCode"`
-	ResponseMsg   string `json:"responseMsg"`
+	WaafiResponseHeader
 
 	Params struct {
 		Description   string `json:"description"`

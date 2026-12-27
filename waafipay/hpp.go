@@ -40,7 +40,7 @@ type APIError struct {
 	ResponseCode string
 	ErrorCode    string
 	ResponseMsg  string
-	State        string // set when a refund was processed but not approved
+	State        string // set when a refund, commit or cancellation was processed but not approved
 }
 
 func (e *APIError) Error() string {
@@ -164,13 +164,8 @@ func (c *WaafiClient) HPPRefund(ctx context.Context, req HPPRefundRequest) (*typ
 	if err != nil {
 		return nil, err
 	}
-	if !strings.EqualFold(resp.Params.State, "approved") {
-		apiErr := newAPIError(&resp.WaafiResponseHeader)
-		apiErr.State = resp.Params.State
-		if apiErr.State == "" {
-			apiErr.State = "unknown"
-		}
-		return nil, apiErr
+	if err := checkApproved(&resp.WaafiResponseHeader, resp.Params.State); err != nil {
+		return nil, err
 	}
 	return &resp, nil
 }
@@ -202,13 +197,17 @@ func (c *WaafiClient) hppCredentials() types.WaafiHPPCredentials {
 	}
 }
 
-// doHPP sends an HPP request and decodes the reply into out. header must point
-// to the response header inside out.
+// doHPP sends a request authenticated with the HPP credentials.
 func (c *WaafiClient) doHPP(ctx context.Context, service string, params, out any, header *types.WaafiResponseHeader) error {
 	if c.cfg.MerchantUID == "" || c.cfg.StoreID == 0 || c.cfg.HPPKey == "" {
 		return errors.New("waafipay: MerchantUID, StoreID and HPPKey must be configured to use HPP and webhooks")
 	}
+	return c.send(ctx, service, params, out, header)
+}
 
+// send posts a request and decodes the reply into out. header must point to
+// the response header inside out.
+func (c *WaafiClient) send(ctx context.Context, service string, params, out any, header *types.WaafiResponseHeader) error {
 	body, err := json.Marshal(types.WaafiHPPRequest{
 		SchemaVersion: "1.0",
 		RequestID:     uuid.New().String(),
@@ -244,6 +243,19 @@ func (c *WaafiClient) doHPP(ctx context.Context, service string, params, out any
 		return newAPIError(header)
 	}
 	return nil
+}
+
+// checkApproved returns an *APIError unless state is approved.
+func checkApproved(header *types.WaafiResponseHeader, state string) error {
+	if strings.EqualFold(state, "approved") {
+		return nil
+	}
+	apiErr := newAPIError(header)
+	apiErr.State = state
+	if apiErr.State == "" {
+		apiErr.State = "unknown"
+	}
+	return apiErr
 }
 
 func newAPIError(h *types.WaafiResponseHeader) *APIError {

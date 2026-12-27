@@ -7,10 +7,7 @@ A Go client for the [WaafiPay](https://waafipay.com) payment API.
 | Hosted Payment Page (HPP) | `HPPPurchase`, `HPPRefund`, `HPPGetTransaction` |
 | Webhook management | `RegisterWebhook`, `UpdateWebhook`, `DeleteWebhook`, `ListWebhooks` |
 | Receiving webhooks | `WebhookHandler`, `ParseWebhook` |
-| Preauthorization | `Preauthorize` |
-
-Committing, cancelling and refunding a preauthorization are not implemented
-yet; only their request and response types exist.
+| Preauthorization | `Preauthorize`, `CommitPreauthorization`, `CancelPreauthorization`, `RefundPreauthorization` |
 
 ## Install
 
@@ -36,7 +33,7 @@ client := waafipay.NewClient(types.WaafipayMerchantConfig{
 	StoreID: storeID, // int64
 	HPPKey:  os.Getenv("WAAFIPAY_HPP_KEY"),
 
-	// For Preauthorize
+	// For preauthorizations
 	APIUserID: os.Getenv("WAAFIPAY_API_USER_ID"),
 	APIKey:    os.Getenv("WAAFIPAY_API_KEY"),
 })
@@ -149,6 +146,15 @@ Then restart the handler with that secret. Changing the URL with
 
 ## Preauthorization
 
+A preauthorization holds funds on the customer's account. Commit it to capture
+the funds, or cancel it to release them.
+
+> **Note:** commit and cancel only work at the preauthorization stage, while the
+> funds are still held. Once a preauthorization is committed or cancelled,
+> neither can be used on it again. They do not apply to HPP purchases.
+
+### Hold funds
+
 ```go
 auth, err := client.Preauthorize(&waafipay.PreauthorizationRequestData{
 	AccountNumber: "252611111111",
@@ -166,11 +172,62 @@ fmt.Println(auth.Params.State, auth.Params.TransactionID)
 
 Unlike the other methods, `Preauthorize` does not return an error when WaafiPay
 declines the request, so always check `ResponseCode`. The currency is always USD.
+Save `auth.Params.TransactionID` for the next step.
+
+### Commit
+
+```go
+commit, err := client.CommitPreauthorization(ctx, waafipay.PreauthorizationActionRequest{
+	TransactionID: transactionID, // from Preauthorize
+	Description:   "Order 1001 committed",
+})
+if err != nil {
+	return err
+}
+fmt.Println(commit.Params.State, commit.Params.TransactionID)
+```
+
+After a timeout or connection error the commit may still have gone through.
+Check before retrying.
+
+### Cancel
+
+```go
+cancel, err := client.CancelPreauthorization(ctx, waafipay.PreauthorizationActionRequest{
+	TransactionID: transactionID,
+	Description:   "Order 1001 cancelled",
+})
+if err != nil {
+	return err
+}
+fmt.Println(cancel.Params.State)
+```
+
+### Refund a committed preauthorization
+
+> **Unconfirmed:** this uses the `API_REFUND` service, which WaafiPay's public
+> documentation does not describe. Confirm it with WaafiPay or in their sandbox
+> before using it in production.
+
+```go
+refund, err := client.RefundPreauthorization(ctx, waafipay.PreauthorizationRefundRequest{
+	TransactionID: transactionID,
+	Amount:        10.50,
+	Description:   "Order 1001 refunded",
+})
+if err != nil {
+	return err
+}
+fmt.Println(refund.Params.State, refund.Params.TransactionID)
+```
+
+After a timeout or connection error the refund may still have gone through.
+Check before retrying.
 
 ## Errors
 
-When WaafiPay answers an HPP or webhook management call without approving it,
-the error is a `*waafipay.APIError`:
+When WaafiPay answers a call without approving it, every method except
+`Preauthorize` returns a `*waafipay.APIError`:
 
 ```go
 var apiErr *waafipay.APIError
