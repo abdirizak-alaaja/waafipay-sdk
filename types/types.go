@@ -1,47 +1,49 @@
 package types
 
-import "net/http"
-
-
-// WaafiClient is a client for interacting with the Waafipay API.
-type WaafiClient struct {
-	cfg        WaafipayMerchantConfig
-	baseURL    string
-	httpClient *http.Client
-}
-
 // WaafipayMerchantConfig holds the configuration for a Waafipay merchant.
 type WaafipayMerchantConfig struct {
+	// APIURL is the full endpoint, including the /asm path.
 	APIURL      string `json:"api_url"`
 	MerchantUID string `json:"merchant_uid"`
 	APIUserID   string `json:"api_user_id"`
 	APIKey      string `json:"api_key"`
+
+	// StoreID and HPPKey are only needed for the Hosted Payment Page (HPP) calls.
+	StoreID int64  `json:"store_id"`
+	HPPKey  string `json:"hpp_key"`
 }
 
 // WaafiPreauthRequest represents the request payload for a preauthorization transaction.
 type WaafiPreauthRequest struct {
-	SchemaVersion string `json:"schemaVersion"`
-	RequestID     string `json:"requestId"`
-	Timestamp     string `json:"timestamp"`
-	ChannelName   string `json:"channelName"`
-	ServiceName   string `json:"serviceName"`
-	ServiceParams struct {
-		MerchantUID   string `json:"merchantUid"`
-		APIUserID     string `json:"apiUserId"`
-		APIKey        string `json:"apiKey"`
-		PaymentMethod string `json:"paymentMethod"`
+	SchemaVersion string             `json:"schemaVersion"`
+	RequestID     string             `json:"requestId"`
+	Timestamp     string             `json:"timestamp"`
+	ChannelName   string             `json:"channelName"`
+	ServiceName   string             `json:"serviceName"`
+	ServiceParams WaafiPreauthParams `json:"serviceParams"`
+}
 
-		PayerInfo struct {
-			AccountNo string `json:"accountNo"`
-		} `json:"payerInfo"`
+// WaafiPreauthParams holds the service parameters of a preauthorization request.
+type WaafiPreauthParams struct {
+	MerchantUID     string               `json:"merchantUid"`
+	APIUserID       string               `json:"apiUserId"`
+	APIKey          string               `json:"apiKey"`
+	PaymentMethod   string               `json:"paymentMethod"`
+	PayerInfo       WaafiPayerInfo       `json:"payerInfo"`
+	TransactionInfo WaafiTransactionInfo `json:"transactionInfo"`
+}
 
-		TransactionInfo struct {
-			ReferenceID string `json:"referenceId"`
-			Amount      string `json:"amount"`
-			Currency    string `json:"currency"`
-			Description string `json:"description"`
-		} `json:"transactionInfo"`
-	} `json:"serviceParams"`
+// WaafiPayerInfo identifies the payer of a preauthorization.
+type WaafiPayerInfo struct {
+	AccountNo string `json:"accountNo"`
+}
+
+// WaafiTransactionInfo describes the transaction being preauthorized.
+type WaafiTransactionInfo struct {
+	ReferenceID string `json:"referenceId"`
+	Amount      string `json:"amount"`
+	Currency    string `json:"currency"`
+	Description string `json:"description"`
 }
 
 // WaafiPreauthResponse represents the response payload for a preauthorization transaction.
@@ -94,6 +96,7 @@ type WaafiCommitResponse struct {
 		ReferenceID   string `json:"referenceId"`
 	} `json:"params"`
 }
+
 // WaafiCancelRequest represents the request payload for a cancel transaction.
 type WaafiCancelRequest struct {
 	SchemaVersion string `json:"schemaVersion"`
@@ -110,7 +113,6 @@ type WaafiCancelRequest struct {
 		Description   string `json:"description"`
 	} `json:"serviceParams"`
 }
-
 
 // WaafiCancelResponse represents the response payload for a cancel transaction.
 type WaafiCancelResponse struct {

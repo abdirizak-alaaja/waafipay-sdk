@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/abdirizak-alaaja/waafipay-sdk/types"
 	"github.com/google/uuid"
 )
 
@@ -18,8 +19,8 @@ type PreauthorizationRequestData struct {
 }
 
 // Preauthorize sends a preauthorization request to Waafi
-func (c *WaafiClient) Preauthorize(requestData *PreauthorizationRequestData) (WaafiPreauthResponse, error) {
-	var response WaafiPreauthResponse
+func (c *WaafiClient) Preauthorize(requestData *PreauthorizationRequestData) (types.WaafiPreauthResponse, error) {
+	var response types.WaafiPreauthResponse
 
 	// Generate IDs and timestamp
 	requestID := uuid.New().String()
@@ -29,21 +30,21 @@ func (c *WaafiClient) Preauthorize(requestData *PreauthorizationRequestData) (Wa
 	amountStr := fmt.Sprintf("%.2f", requestData.Amount)
 
 	// Build request body
-	reqBody := &WaafiPreauthRequest{
+	reqBody := &types.WaafiPreauthRequest{
 		SchemaVersion: "1.0",
 		RequestID:     requestID,
 		Timestamp:     timestamp,
 		ChannelName:   "WEB",
 		ServiceName:   "API_PREAUTHORIZE",
-		ServiceParams: &WaafiPreauthRequest.WaafiPreauthParams{
+		ServiceParams: types.WaafiPreauthParams{
 			MerchantUID:   c.cfg.MerchantUID,
 			APIUserID:     c.cfg.APIUserID,
 			APIKey:        c.cfg.APIKey,
 			PaymentMethod: "MWALLET_ACCOUNT",
-			PayerInfo: &WaafiPayerInfo{
+			PayerInfo: types.WaafiPayerInfo{
 				AccountNo: requestData.AccountNumber,
 			},
-			TransactionInfo: &WaafiTransactionInfo{
+			TransactionInfo: types.WaafiTransactionInfo{
 				ReferenceID: referenceID,
 				Amount:      amountStr,
 				Currency:    "USD",
