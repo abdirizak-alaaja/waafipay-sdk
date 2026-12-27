@@ -206,7 +206,7 @@ func (c *WaafiClient) hppCredentials() types.WaafiHPPCredentials {
 // to the response header inside out.
 func (c *WaafiClient) doHPP(ctx context.Context, service string, params, out any, header *types.WaafiResponseHeader) error {
 	if c.cfg.MerchantUID == "" || c.cfg.StoreID == 0 || c.cfg.HPPKey == "" {
-		return errors.New("waafipay: MerchantUID, StoreID and HPPKey must be configured to use HPP")
+		return errors.New("waafipay: MerchantUID, StoreID and HPPKey must be configured to use HPP and webhooks")
 	}
 
 	body, err := json.Marshal(types.WaafiHPPRequest{

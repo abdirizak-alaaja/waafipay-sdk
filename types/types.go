@@ -8,7 +8,7 @@ type WaafipayMerchantConfig struct {
 	APIUserID   string `json:"api_user_id"`
 	APIKey      string `json:"api_key"`
 
-	// StoreID and HPPKey are only needed for the Hosted Payment Page (HPP) calls.
+	// StoreID and HPPKey are only needed for Hosted Payment Page (HPP) and webhook calls.
 	StoreID int64  `json:"store_id"`
 	HPPKey  string `json:"hpp_key"`
 }
